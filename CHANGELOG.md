@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+**Infinite Health (optional).** Settings > Game can block ordinary player damage
+through the game's own invulnerability checks. It defaults to Off and applies
+on the next launch. Enemy damage and scripted mission failure rules are retained.
+
+**Disc reads on 4Kn drives.** Windows file buffering stays enabled for Xbox disc
+reads so 2048-byte sector requests also work on 4096-byte-sector host drives.
+
+**Linux build entry point.** `sh './Build BLACK.sh'` works as well as direct
+execution and Bash. The entry script forwards to the Bash build without failing
+on `pipefail` in POSIX sh.
+
+**SFX and music volumes are kept.** The game's own save never brought them back, so they returned to full at every
+start. They are now kept in `local/audio.ini`, saved when changed in either sound menu and restored at startup, with
+or without a saved profile.
+
+**Sprint and jump (optional).** Hold Sprint (Left Shift) while moving to run faster, and press Jump (Space) on the
+ground to jump. Both are off by default; turn them on in the launcher's Gameplay settings and rebind the keys in its
+Controls. Keyboard and mouse only, for player one.
+
+**Gameplay subtitles.** Mission dialogue, allies and radio transmissions are captioned in game, in English and
+Brazilian Portuguese (`subtitles/<language>/gameplay.tsv`; see `subtitles/README-gameplay.md` to add a language).
+The launcher's **SUBTITLES** setting turns all subtitles, cutscenes included, on or off; it is on by default.
+
+**FREE camera range in Photo Mode.** After 30 M, the camera range offers FREE, which lifts the distance and height
+limits around where Photo Mode started.
+
+**Shader precompilation can be turned off.** Graphics settings have **PRECOMPILE SHADERS AT STARTUP**, on by default.
+Off starts the game sooner after a rebuild or a cleared cache, at the cost of shader hitches while playing.
+
+**Fewer audio-lock stalls.** The APU interrupt no longer waits for the audio frame
+lock at interrupt level, which removes long freezes and FPS drops on low-power CPUs.
+
+**Less CPU while waiting.** Under Wine and Proton, the main thread sleeps while it waits for pushbuffer space,
+instead of spinning for about half of each frame, and so do the GPU pusher, GPU queue and acknowledgement threads when
+idle. Windows keeps the spin until this is measured there (`RECOMP_IDLE_WAIT=1` turns it on).
+
 ## 0.1.0-alpha.5 — 2026-10-22
 
 **First C++ BLACK Launcher release on portingpete/Black-2006-Recomp.** The starter

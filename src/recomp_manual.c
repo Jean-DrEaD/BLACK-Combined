@@ -177,8 +177,8 @@ static const recomp_func_t g_itrace_wrappers[ITRACE_SLOTS] = {
 extern void sub_0014EB10_gen(void);
 extern void sub_0014EBF0_gen(void);
 extern void sub_00146EA0_gen(void);
-/* BLACK_COMBINED_FIX_SUBTITLE_ORDER: black_speech_subtitles.inc (PR #56) usa os simbolos abaixo antes de suas definicoes.
- * Declaracoes identicas repetidas sao validas em C. Aplicado por Build-BlackCombined.ps1. */
+/* The speech subtitle hooks use these before the movie wrapper's own copies below, which stay there because
+ * tests/movie_skip extracts that wrapper from its declaration onwards. Identical redeclarations. */
 static int black_pc_ram_span(uint32_t address, uint32_t bytes);
 static void black_movie_skip_font(void);
 #define GUEST32(va) (*(uint32_t *)((uintptr_t)g_xbox_mem_offset + (va)))
@@ -567,6 +567,29 @@ int black_idle_yield_skip(void)
     return !keep && black_step_halved && black_hz >= 120;
 }
 
+/* The D3D pushbuffer wait at 0x0026CD80 polls GET until the ring has room. That
+ * is where the main thread spends a frame's spare time, about half of it at 30 Hz:
+ * spin for a moment, as a short wait ends quickly, then give the core back. */
+extern int xbox_IdleWait(unsigned int microseconds);
+
+static unsigned black_ring_spins;
+
+void black_ring_wait(void)
+{
+    if (++black_ring_spins < 200) {
+        YieldProcessor();
+        return;
+    }
+    black_ring_spins = 0;
+    if (!xbox_IdleWait(100)) YieldProcessor();
+}
+
+/* The wait is over, or was not needed (loc_0026CD8A): the next one starts with its spin, not a sleep. */
+void black_ring_wait_done(void)
+{
+    black_ring_spins = 0;
+}
+
 /* BEGIN BLACK_WEAPON_RUNTIME_MODES */
 /* Silver weapon selection is native by default; force modes affect this process only. */
 int black_silver_weapons_mode(void)
@@ -814,7 +837,6 @@ static int black_pc_ram_span(uint32_t address, uint32_t bytes)
 }
 
 #include "black_lod.inc"
-#include "black_gameplay_tuning.inc"
 
 void sub_0015A960(void)
 {
@@ -1336,6 +1358,8 @@ static uint32_t black_guest_method(uint32_t self, unsigned slot, uint32_t esi, c
 }
 
 static int black_p2_playing(void) { return black_p2_state == 2; }
+
+#include "black_gameplay_tuning.inc"
 
 /* The actor's links in the world's lists (the collision lists at core+4960 among them) belong to the one node at
  * core+30, whichever player is in it: a field whose neighbour points back at it (next or previous) when player two
@@ -4677,9 +4701,14 @@ static void black_pc_movement(uint32_t controller)
     if (!black_pc_ram_span(actor, 0x3B0u) || GUEST32(actor + 0x324u) != controller ||
         GUEST8(actor + 0x3ADu) || GUEST8(actor + 0x3A7u) || GUEST32(actor + 0x384u) == 2u) goto done;
     if (video.sprint && sprint && !GUEST8(controller + 0x40u) && !GUEST8(controller + 0x45u)) {
+        /* Only a speed 1CC490 has just built is scaled, never one this already scaled: should a path in 1EC450
+         * skip that rebuild, the 1.5 does not compound from one update to the next. */
+        static uint32_t scaled_bits;
         const float speed = black_input_f32(controller + 0x20u);
-        if (isfinite(speed) && speed > 0.0f && speed < 20.0f)
+        if (GUEST32(controller + 0x20u) != scaled_bits && isfinite(speed) && speed > 0.0f && speed < 20.0f) {
             black_input_put_f32(controller + 0x20u, speed * 1.5f);
+            scaled_bits = GUEST32(controller + 0x20u);
+        }
     }
     if (video.jump && jump && GUEST8(actor + 0x3A0u) && !GUEST8(controller + 0x40u)) {
         proxy = GUEST32(actor + 0xB4u);
