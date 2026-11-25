@@ -28,6 +28,20 @@ TEST_CASE("The game environment follows the settings") {
     CHECK_FALSE(env.contains("RECOMP_PAD_SCRIPT"));
     CHECK_FALSE(env.contains("RECOMP_BLACK_SKIP_STARTUP_VIDEOS"));
     CHECK(env.at("RECOMP_BLACK_INFINITE_HEALTH") == "0");
+    CHECK(env.at("RECOMP_BLACK_MOUSE_INVERT_X") == "0");
+    CHECK_FALSE(env.contains("RECOMP_BLACK_MOUSE_SENSITIVITY_Y"));
+    CHECK_FALSE(env.contains("RECOMP_BLACK_PAD_DEADZONE"));
+
+    settings.invertX = true;
+    settings.mouseSensitivityY = 0.5;
+    settings.padDeadzone = 0.15;
+    env = gameEnvironment(project, settings, PathStyle::Native);
+    CHECK(env.at("RECOMP_BLACK_MOUSE_INVERT_X") == "1");
+    CHECK(env.at("RECOMP_BLACK_MOUSE_SENSITIVITY_Y") == "0.5");
+    CHECK(env.at("RECOMP_BLACK_PAD_DEADZONE") == "0.15");
+    settings.invertX = false;
+    settings.mouseSensitivityY = 0.0;
+    settings.padDeadzone = 0.0;
 
     settings.smoothHz = 120;
     settings.internalHeight = 1440;

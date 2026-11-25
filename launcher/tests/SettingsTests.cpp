@@ -166,9 +166,17 @@ TEST_CASE("Settings JSON round-trips, and bad fields keep their defaults") {
     settings.gpuRenderer = false;
     settings.menuLanguage = "pt-BR";
     settings.mouseSensitivity = 2.5;
+    settings.invertX = true;
+    settings.mouseSensitivityY = 1.5;
+    settings.padDeadzone = 0.2;
     settings.bindings = {{"FIRE", "Mouse2"}};
     const Settings read = settingsFromJson(settingsJson(settings));
     CHECK(settingsJson(read) == settingsJson(settings));
+    CHECK(read.invertX);
+    CHECK(read.mouseSensitivityY == 1.5);
+    CHECK(read.padDeadzone == 0.2);
+    CHECK(settingsFromJson(R"({"MouseSensitivityY":99,"PadDeadzone":0.9})").mouseSensitivityY == 0.0);
+    CHECK(settingsFromJson(R"({"MouseSensitivityY":99,"PadDeadzone":0.9})").padDeadzone == 0.0);
 
     const Settings repaired = settingsFromJson(
         R"({"Threads":"eight","FpsLimit":75,"MenuLanguage":"xx","VerticalFov":90,"SilverWeapons":true,

@@ -359,6 +359,30 @@ std::vector<SettingsFlow::Option> SettingsFlow::controlsOptions() {
                     [&s] { return std::string(s.invertY ? tr("ON") : tr("OFF")); },
                     [&s](int) { s.invertY = !s.invertY; },
                     {}});
+    rows.push_back({tr("INVERT MOUSE X"),
+                    tr("Moving the mouse to the right turns left."),
+                    [&s] { return std::string(s.invertX ? tr("ON") : tr("OFF")); },
+                    [&s](int) { s.invertX = !s.invertX; },
+                    {}});
+    rows.push_back({tr("VERTICAL SENSITIVITY"),
+                    tr("Looking up and down on its own. Off follows the mouse sensitivity above."),
+                    [&s] { return s.mouseSensitivityY > 0.0 ? fixed(s.mouseSensitivityY, 2) : std::string(tr("OFF")); },
+                    [&s](int step) {
+                        const double base = s.mouseSensitivityY > 0.0 ? s.mouseSensitivityY : s.mouseSensitivity;
+                        const double next = std::round(base * 20.0 + (step == 0 ? 1 : step)) / 20.0;
+                        const double clamped = std::clamp(next, bindings::kSensitivityMin, bindings::kSensitivityMax);
+                        // Stepping below the lowest value hands the axis back to the shared sensitivity.
+                        s.mouseSensitivityY = (step < 0 && next < bindings::kSensitivityMin) ? 0.0 : clamped;
+                    },
+                    {}});
+    rows.push_back({tr("CONTROLLER DEADZONE"),
+                    tr("Ignores small stick movements, on top of the game's own dead zone. Off keeps the game's."),
+                    [&s] { return s.padDeadzone > 0.0 ? fixed(s.padDeadzone, 2) : std::string(tr("OFF")); },
+                    [&s](int step) {
+                        const double next = std::round(s.padDeadzone * 20.0 + (step == 0 ? 1 : step)) / 20.0;
+                        s.padDeadzone = next > 0.5 ? (step == 0 ? 0.0 : 0.5) : std::max(next, 0.0);
+                    },
+                    {}});
     return rows;
 }
 

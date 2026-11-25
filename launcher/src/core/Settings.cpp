@@ -432,6 +432,9 @@ std::string settingsJson(const Settings& s) {
     json["PromptMode"] = s.promptMode;
     json["MouseSensitivity"] = s.mouseSensitivity;
     json["InvertY"] = s.invertY;
+    json["InvertX"] = s.invertX;
+    json["MouseSensitivityY"] = s.mouseSensitivityY;
+    json["PadDeadzone"] = s.padDeadzone;
     json["Bindings"] = Json::object();
     for (const auto& [action, keys] : s.bindings) {
         json["Bindings"][action] = keys;
@@ -506,6 +509,10 @@ Settings settingsFromJson(std::string_view text) {
     readField(json, "PromptMode", s.promptMode, among(choices::kInputModes));
     readField(json, "MouseSensitivity", s.mouseSensitivity, [](double v) { return validSensitivity(v); });
     readField(json, "InvertY", s.invertY, kAny);
+    readField(json, "InvertX", s.invertX, kAny);
+    readField(json, "MouseSensitivityY", s.mouseSensitivityY,
+              [](double v) { return v == 0.0 || validSensitivity(v); });
+    readField(json, "PadDeadzone", s.padDeadzone, [](double v) { return v >= 0.0 && v <= 0.5; });
     if (const auto it = json.find("Bindings"); it != json.end() && it->is_object()) {
         bindings::Overrides overrides;
         for (const auto& [action, keys] : it->items()) {

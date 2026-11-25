@@ -204,7 +204,14 @@ std::map<std::string, std::string> gameEnvironment(const ProjectLayout& project,
         {"RECOMP_BLACK_PROMPT_MODE", settings.promptMode},
         {"RECOMP_BLACK_MOUSE_SENSITIVITY", shortest(settings.mouseSensitivity)},
         {"RECOMP_BLACK_MOUSE_INVERT_Y", settings.invertY ? "1" : "0"},
+        {"RECOMP_BLACK_MOUSE_INVERT_X", settings.invertX ? "1" : "0"},
     };
+    if (settings.mouseSensitivityY > 0.0) {
+        env["RECOMP_BLACK_MOUSE_SENSITIVITY_Y"] = shortest(settings.mouseSensitivityY);
+    }
+    if (settings.padDeadzone > 0.0) {
+        env["RECOMP_BLACK_PAD_DEADZONE"] = shortest(settings.padDeadzone);
+    }
     if (fullscreen) {
         env["RECOMP_WINDOW_MODE"] = "borderless";
     }

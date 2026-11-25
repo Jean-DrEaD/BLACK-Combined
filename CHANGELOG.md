@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+**Mouse and controller tuning (BLACK Combined).** Settings > Controls gains INVERT MOUSE X, a separate VERTICAL SENSITIVITY (off follows the mouse sensitivity) and a CONTROLLER DEADZONE that adds a radial dead zone to the physical sticks on top of the game's own (off keeps the game's). They reach the game as `RECOMP_BLACK_MOUSE_INVERT_X`, `RECOMP_BLACK_MOUSE_SENSITIVITY_Y` and `RECOMP_BLACK_PAD_DEADZONE`, read by the input runtime (`xboxrecomp` `src/input/pc_input.c`); an older runtime ignores them.
+
 **Infinite Health (optional).** Settings > Game can block ordinary player damage
 through the game's own invulnerability checks. It defaults to Off and applies
 on the next launch. Enemy damage and scripted mission failure rules are retained.

@@ -75,6 +75,9 @@ struct Settings {
     std::string promptMode = "auto";
     double mouseSensitivity = 1.0;
     bool invertY = false;
+    bool invertX = false;
+    double mouseSensitivityY = 0.0;  // 0 = the vertical axis follows mouseSensitivity
+    double padDeadzone = 0.0;        // extra radial stick dead zone, 0 to 0.5; 0 = the game's own
     bindings::Overrides bindings;
 };
 
