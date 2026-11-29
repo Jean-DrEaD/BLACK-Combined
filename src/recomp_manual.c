@@ -4893,6 +4893,40 @@ void sub_001E74B0(void)
     sub_001E74B0_gen();
 }
 
+/* Infinite grenades (RECOMP_BLACK_INFINITE_GRENADES=1). A character's animation event (1E8830: [esp+4] and [esp+8]
+ * the 64-bit clip hash, [esp+C] a pointer to the character) is where a throw takes a grenade, the 16-bit count at
+ * actor+286. The player's count is put back once the event returns. Other characters, the split-screen shadow actor
+ * and every other event keep the native behavior. The event, the offset and the idea come from Black-Android
+ * (MIT, Rangga Casper); the code is written for this runtime. */
+static int black_infinite_grenades_enabled(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        const char *value = getenv("RECOMP_BLACK_INFINITE_GRENADES");
+        enabled = value && strcmp(value, "1") == 0;
+        fprintf(stderr, "[BLACK] infinite grenades runtime toggle: %s\n", enabled ? "on" : "off");
+    }
+    return enabled;
+}
+
+extern void sub_001E8830_gen(void);
+void sub_001E8830(void)
+{
+    uint32_t actor = 0;
+    unsigned grenades = 0;
+    if (black_infinite_grenades_enabled() && black_pc_ram_span(g_esp, 0x10u) && black_pc_ram_span(0x002D45D4u, 4u)) {
+        const uint32_t who = GUEST32(g_esp + 0xCu);
+        const uint32_t core = GUEST32(0x002D45D4u);
+        if (who && black_pc_ram_span(who, 4u) && core && black_pc_ram_span(core, BLACK_ACTOR_AT + BLACK_ACTOR_BYTES) &&
+            GUEST32(who) == core + BLACK_ACTOR_AT) {
+            actor = GUEST32(who);
+            grenades = GUEST16(actor + 0x286u);
+        }
+    }
+    sub_001E8830_gen();
+    if (actor && GUEST16(actor + 0x286u) < grenades) GUEST16(actor + 0x286u) = (uint16_t)grenades;
+}
+
 /* The latest player whose bullets hurt this soldier in the last moment, or -1.
  * Traverse insertion order backwards: two players can hit in the same clock tick. */
 static int black_hit_by(uint32_t soldier)

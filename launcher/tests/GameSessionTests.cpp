@@ -30,6 +30,10 @@ TEST_CASE("The game environment follows the settings") {
     CHECK(env.at("RECOMP_BLACK_INFINITE_HEALTH") == "0");
     CHECK(env.at("RECOMP_BLACK_MOUSE_INVERT_X") == "0");
     CHECK_FALSE(env.contains("RECOMP_BLACK_MOUSE_SENSITIVITY_Y"));
+    CHECK_FALSE(env.contains("RECOMP_BLACK_INFINITE_GRENADES"));
+    settings.infiniteGrenades = true;
+    CHECK(gameEnvironment(project, settings, PathStyle::Native).at("RECOMP_BLACK_INFINITE_GRENADES") == "1");
+    settings.infiniteGrenades = false;
     CHECK_FALSE(env.contains("RECOMP_BLACK_PAD_DEADZONE"));
 
     settings.invertX = true;

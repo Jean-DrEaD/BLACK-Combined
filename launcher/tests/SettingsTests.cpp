@@ -45,6 +45,13 @@ TEST_CASE("Infinite health defaults off and preserves only explicit boolean pref
         settings.infiniteHealth = enabled;
         CHECK(settingsFromJson(settingsJson(settings)).infiniteHealth == enabled);
         CHECK_FALSE(settingsFromJson(settingsJson(settings)).infiniteAmmo);
+        CHECK_FALSE(settingsFromJson(settingsJson(settings)).infiniteGrenades);
+    }
+    CHECK_FALSE(defaultSettings().infiniteGrenades);
+    for (const bool enabled : {false, true}) {
+        Settings settings;
+        settings.infiniteGrenades = enabled;
+        CHECK(settingsFromJson(settingsJson(settings)).infiniteGrenades == enabled);
     }
 }
 

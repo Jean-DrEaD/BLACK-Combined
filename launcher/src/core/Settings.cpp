@@ -390,6 +390,7 @@ std::string settingsJson(const Settings& s) {
     json["Subtitles"] = s.subtitles;
     json["SkipStartupVideos"] = s.skipStartupVideos;
     json["InfiniteAmmo"] = s.infiniteAmmo;
+    json["InfiniteGrenades"] = s.infiniteGrenades;
     json["InfiniteHealth"] = s.infiniteHealth;
     json["SilverWeaponMode"] = s.silverWeaponMode;
     json["Textures"] = s.textures;
@@ -461,6 +462,7 @@ Settings settingsFromJson(std::string_view text) {
     readField(json, json.contains("SkipStartupVideos") ? "SkipStartupVideos" : "AdvanceMenus", s.skipStartupVideos,
               kAny);
     readField(json, "InfiniteAmmo", s.infiniteAmmo, kAny);
+    readField(json, "InfiniteGrenades", s.infiniteGrenades, kAny);
     readField(json, "InfiniteHealth", s.infiniteHealth, kAny);
     readField(json, "SilverWeaponMode", s.silverWeaponMode, among(choices::kSilverWeapons));
     readField(json, "Textures", s.textures, among(choices::kTextures));

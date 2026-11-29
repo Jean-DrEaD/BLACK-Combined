@@ -343,6 +343,8 @@
   "Could not create the HD pack folder: {0}": "No se pudo crear la carpeta del paquete HD: {0}",
   "Extract the HD pack into this folder, then select HD Pack.": "Extrae el paquete HD en esta carpeta y selecciona Paquete HD.",
   "INFINITE AMMO": "MUNICIÓN INFINITA",
+  "INFINITE GRENADES": "GRANADAS INFINITAS",
+  "Throwing a grenade never uses one. Restart the game to apply.": "Lanzar una granada nunca gasta una. Reinicia el juego para aplicar.",
   "INFINITE HEALTH": "VIDA INFINITA",
   "Blocks normal player damage. Restart the game to apply.": "Bloquea el daño normal al jugador. Reinicia el juego para aplicar.",
   "Weapons never run out.": "Las armas nunca se quedan sin munición.",

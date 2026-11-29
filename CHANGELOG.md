@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+**Infinite grenades (BLACK Combined).** Settings > Game gains INFINITE GRENADES: throwing a grenade never uses one. It reaches the game as `RECOMP_BLACK_INFINITE_GRENADES`, read by a wrapper of the throw event (`sub_001E8830`) in `src/recomp_manual.c`. Only the first player is affected.
+
 **Mouse and controller tuning (BLACK Combined).** Settings > Controls gains INVERT MOUSE X, a separate VERTICAL SENSITIVITY (off follows the mouse sensitivity) and a CONTROLLER DEADZONE that adds a radial dead zone to the physical sticks on top of the game's own (off keeps the game's). They reach the game as `RECOMP_BLACK_MOUSE_INVERT_X`, `RECOMP_BLACK_MOUSE_SENSITIVITY_Y` and `RECOMP_BLACK_PAD_DEADZONE`, read by the input runtime (`xboxrecomp` `src/input/pc_input.c`); an older runtime ignores them.
 
 **Infinite Health (optional).** Settings > Game can block ordinary player damage
